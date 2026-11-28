@@ -35,13 +35,84 @@ static json default_config_json(const std::string& key) {
     keys[key] = "default";
     json j;
     j["bind_ip"] = "127.0.0.1";
-    j["port"] = 8210;
+    j["port"] = "auto";
     j["api_keys"] = keys;
     j["db_path"] = "auto";
     j["max_rows"] = 10000;
     j["log_queries"] = true;
     j["mcp_enabled"] = true;
     return j;
+}
+
+// Case-insensitive search for "-queryport=N" or "-port=N" style tokens in the
+// process command line. Returns the parsed value or -1.
+static int find_cmdline_port(const wchar_t* cmdline, const char* key) {
+    // Tokenize on whitespace; compare case-insensitively against -<key>= / /<key>=
+    std::wstring cl(cmdline);
+    std::string needle = key;
+    for (auto& c : needle) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+
+    size_t pos = 0;
+    while (pos < cl.size()) {
+        while (pos < cl.size() && iswspace(cl[pos])) ++pos;
+        size_t end = pos;
+        while (end < cl.size() && !iswspace(cl[end])) ++end;
+        std::wstring token = cl.substr(pos, end - pos);
+        pos = end;
+
+        if (token.empty()) continue;
+        // strip leading - or /
+        size_t start = 0;
+        while (start < token.size() && (token[start] == L'-' || token[start] == L'/')) ++start;
+
+        std::string narrow;
+        for (size_t i = start; i < token.size(); ++i) {
+            narrow.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(token[i] & 0xFF))));
+        }
+        const std::string prefix = needle + "=";
+        if (narrow.rfind(prefix, 0) == 0) {
+            try {
+                return std::stoi(narrow.substr(prefix.size()));
+            } catch (...) {
+                return -1;
+            }
+        }
+    }
+    return -1;
+}
+
+int derive_port_from_cmdline(std::string& explanation) {
+    const wchar_t* cmdline = GetCommandLineW();
+
+    const int query_port = find_cmdline_port(cmdline, "queryport");
+    if (query_port > 0 && query_port < 65535) {
+        explanation = "queryport " + std::to_string(query_port) + " from command line + 1";
+        return query_port + 1;
+    }
+
+    const int game_port = find_cmdline_port(cmdline, "port");
+    if (game_port > 0 && game_port < 65533) {
+        explanation = "game port " + std::to_string(game_port) + " from command line + 3";
+        return game_port + 3; // query is game+2, api is query+1
+    }
+
+    explanation = "no ports on command line, SCUM default (query 7779) + 1";
+    return 7780;
+}
+
+void Config::resolve_port() {
+    if (port_setting != "auto") {
+        try {
+            port = std::stoi(port_setting);
+        } catch (...) {
+            port = 7780;
+        }
+        return;
+    }
+    // explanation is logged by the caller via derive_port_from_cmdline side channel;
+    // simple approach: resolve here, the mod logs the final port anyway.
+    std::string why;
+    port = derive_port_from_cmdline(why);
 }
 
 bool Config::load_or_create(const std::filesystem::path& mod_dir_path, std::string& error_out) {
@@ -75,7 +146,14 @@ bool Config::load_or_create(const std::filesystem::path& mod_dir_path, std::stri
 
     try {
         bind_ip = j.value("bind_ip", "127.0.0.1");
-        port = j.value("port", 8210);
+        // port accepts either a fixed number or "auto" (derive queryport+1)
+        if (j.contains("port")) {
+            if (j["port"].is_number_integer()) {
+                port_setting = std::to_string(j["port"].get<int>());
+            } else if (j["port"].is_string()) {
+                port_setting = j["port"].get<std::string>();
+            }
+        }
         db_path = j.value("db_path", "auto");
         max_rows = j.value("max_rows", 10000);
         log_queries = j.value("log_queries", true);
@@ -99,6 +177,7 @@ bool Config::load_or_create(const std::filesystem::path& mod_dir_path, std::stri
     }
 
     resolve_db_path();
+    resolve_port();
     return true;
 }
 

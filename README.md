@@ -64,7 +64,7 @@ Python version, check out the `master` branch.
 ```json
 {
   "bind_ip": "127.0.0.1",
-  "port": 8210,
+  "port": "auto",
   "api_keys": {
     "<randomly-generated-on-first-start>": "default"
   },
