@@ -163,8 +163,27 @@ void run_server() {
 
     // --- public endpoints ---
 
-    svr.Get("/", [](const httplib::Request&, httplib::Response& res) {
-        res.set_content(pages::status_page(), "text/html; charset=utf-8");
+    svr.Get("/", [](const httplib::Request& req, httplib::Response& res) {
+        // Content negotiation: HTML dashboard by default; JSON when the client
+        // explicitly asks for it via 'Accept: application/json'.
+        // (/status and /ping always answer pure JSON regardless.)
+        const std::string accept = req.get_header_value("Accept");
+        if (accept.find("application/json") == std::string::npos) {
+            res.set_content(pages::status_page(), "text/html; charset=utf-8");
+            return;
+        }
+        auto& st2 = state();
+        json info;
+        info["status"] = "ok";
+        info["service"] = "scum-sqlite-web-api";
+        info["version"] = kVersion;
+        info["uptime_seconds"] = st2.uptime_seconds();
+        info["started_at"] = st2.started_at_iso();
+        info["db_exists"] = std::filesystem::exists(st2.config.resolved_db_path);
+        info["queries_total"] = st2.queries_total.load();
+        info["mcp_enabled"] = st2.config.mcp_enabled;
+        info["endpoints"] = json::array({"/ping", "/status", "/docs", "/query", "/tables", "/schema", "/mcp"});
+        send_json(res, info);
     });
 
     svr.Get("/docs", [](const httplib::Request&, httplib::Response& res) {

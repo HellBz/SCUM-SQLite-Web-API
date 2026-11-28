@@ -156,7 +156,8 @@ std::string docs_page() {
     // --- Endpoints ---
     body += "<h2>Endpoints</h2><div class=\"card\"><table>";
     body += "<tr><th>Endpoint</th><th>Method</th><th>Auth</th><th>Description</th></tr>";
-    body += "<tr><td>/</td><td>GET</td><td>no</td><td>HTML status dashboard (uptime, db state)</td></tr>";
+    body += "<tr><td>/</td><td>GET</td><td>no</td><td>HTML status dashboard; answers JSON when "
+            "requested with <code>Accept: application/json</code></td></tr>";
     body += "<tr><td>/ping</td><td>GET</td><td>no*</td><td>health check; extended info with valid key</td></tr>";
     body += "<tr><td>/status</td><td>GET</td><td>no*</td><td>JSON status; extended info with valid key</td></tr>";
     body += "<tr><td>/docs</td><td>GET</td><td>no</td><td>this documentation</td></tr>";
