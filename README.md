@@ -1,16 +1,14 @@
 # SCUM SQLite Web-API
 
-Read-only HTTP access to the live **SCUM.db** of a running SCUM dedicated server.
+Read-only HTTP + MCP access to the live **SCUM.db** of a running SCUM dedicated server —
+as a self-contained **UE4SS mod DLL** that runs *inside* the server process.
+No separate program, no Python, no runtime dependencies.
 
-This repository contains two implementations:
+![Status dashboard](docs/screenshots/dashboard.png)
 
-| Branch / folder | Implementation | Use when |
-|---|---|---|
-| `master` | Python FastAPI script (`scum_api.py`) — runs as a separate process | quick setups, no UE4SS |
-| `dll-mod` branch, `dll-mod/` | **C++ UE4SS mod DLL** — runs *inside* the server process | production, no extra process |
-
-The rest of this README documents the **DLL mod** (`dll-mod` branch). For the
-Python version, check out the `master` branch.
+> Looking for the original Python/FastAPI version? It is preserved on the
+> [`legacy-python`](../../tree/legacy-python) branch. The DLL mod on `master` is the
+> current, recommended implementation.
 
 ---
 
@@ -25,6 +23,12 @@ Python version, check out the `master` branch.
 - **MCP endpoint** at `/mcp` (Model Context Protocol, Streamable HTTP transport) so AI agents can query the database natively
 - **Query logging** with key labels to `logs/queries.log`
 - **Security**: multi-key auth (`x-api-key`, `Bearer` or `?api_key=`), DNS-rebinding protection, SELECT/WITH/EXPLAIN-only validation, busy-retry, row cap, static linking (no runtime dependencies)
+
+## Screenshots
+
+| Documentation page (built-in, auto-adapts to your config) | JSON status endpoint |
+|---|---|
+| ![API documentation](docs/screenshots/documentation.png) | ![JSON status](docs/screenshots/status-json.png) |
 
 ## Requirements
 
@@ -160,7 +164,9 @@ test_loader.exe main.dll
 
 ## Credits
 
-- Original Python implementation: **HellBz** ([github.com/HellBz/SCUM-SQLite-Web-API](https://github.com/HellBz/SCUM-SQLite-Web-API)) with support from Synthia
-- DLL mod implementation: built on the same idea, as a self-contained UE4SS mod
+Made with ❤️ by **[HellBz](https://contestl.ink/go/hellbz)**, Claude-Code and SWE
+
+- Original Python implementation by **HellBz** with support from Synthia (preserved on the `legacy-python` branch)
+- DLL mod implementation: same idea, rebuilt as a self-contained UE4SS mod — in-process, zero dependencies, with MCP support
 
 MIT License
