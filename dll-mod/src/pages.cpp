@@ -82,6 +82,10 @@ std::string html_page(const std::string& title, const std::string& body, bool au
     }
     out += "</head><body><div class=\"container\">";
     out += body;
+    out += "<p class=\"footer\" style=\"text-align:center; margin-top:2rem;\">"
+           "made with &#10084;&#65039; by <a href=\"https://contestl.ink/go/hellbz\" target=\"_blank\" rel=\"noopener\">HellBz</a>, Claude-Code and SWE"
+           " &middot; <a href=\"https://github.com/HellBz/SCUM-SQLite-Web-API\" target=\"_blank\" rel=\"noopener\">SCUM-SQLite-Web-API</a>"
+           "</p>";
     out += "</div></body></html>";
     return out;
 }
