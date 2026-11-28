@@ -171,13 +171,13 @@ std::string docs_page() {
     // --- Query examples ---
     body += "<h2>Query Examples</h2><div class=\"card\">";
     body += "<p><strong>GET:</strong></p>";
-    body += "<pre>curl \"" + base + "/query?sql=SELECT+*+FROM+players+LIMIT+5\" \\\n"
+    body += "<pre>curl \"" + base + "/query?sql=SELECT+*+FROM+user_profile+LIMIT+5\" \\\n"
             "  -H \"x-api-key: YOUR_KEY\"</pre>";
     body += "<p><strong>POST:</strong></p>";
     body += "<pre>curl -X POST \"" + base + "/query\" \\\n"
             "  -H \"Content-Type: application/json\" \\\n"
             "  -H \"x-api-key: YOUR_KEY\" \\\n"
-            "  -d \"{\\\"query\\\": \\\"SELECT * FROM players LIMIT 5\\\"}\"</pre>";
+            "  -d \"{\\\"query\\\": \\\"SELECT * FROM user_profile LIMIT 5\\\"}\"</pre>";
     body += "<p class=\"muted\">Only read-only statements (<code>SELECT</code>, <code>WITH</code>, "
             "<code>EXPLAIN</code>) are accepted. The database connection itself is opened in SQLite "
             "read-only mode, so writes are impossible even in case of a bug. "
