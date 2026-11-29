@@ -164,7 +164,7 @@ test_loader.exe main.dll
 
 ## Credits
 
-Made with ❤️ by **[HellBz](https://contestl.ink/go/hellbz)**, Claude-Code and SWE
+Made with ❤️ by **[HellBz](https://github.com/HellBz)**, Claude-Code and SWE
 
 - Original Python implementation by **HellBz** with support from Synthia (preserved on the `legacy-python` branch)
 - DLL mod implementation: same idea, rebuilt as a self-contained UE4SS mod — in-process, zero dependencies, with MCP support
