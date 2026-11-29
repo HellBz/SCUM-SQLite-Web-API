@@ -1,3 +1,5 @@
 dll-mod/build/
 dll-mod/testrun/
 *.user
+release-staging/
+*.zip
